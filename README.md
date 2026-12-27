@@ -1,38 +1,33 @@
 # green-commit
 
-The `task.sh` script generates random commit messages and updates an `update.md` file in your repository with the last update timestamp. It's a fun way to automate your daily commits while keeping your GitHub contribution graph green.
+A small GitHub Actions workflow that updates `update.md` once per day.
 
-## How it works
+## Schedule
 
-1. The script defines an array of commit messages, each with an emoji and a short description.
+The workflow runs daily at **00:00 India Standard Time (IST)** (18:30 UTC). GitHub Actions schedules use UTC. You can also start it manually from **Actions → Auto Commit → Run workflow**.
 
-2. It generates a random number to select a message from the array.
+## Setup
 
-3. It gets the current date and time.
+1. Ensure GitHub Actions are enabled for this repository.
+2. Open **Settings → Actions → General → Workflow permissions**.
+3. Select **Read and write permissions**, then save. The workflow also requests the minimum required `contents: write` permission.
+4. Open **Actions → Auto Commit** and use **Run workflow** to test it.
 
-4. If the `update.md` file doesn't exist, it creates it and stages it for commit.
+No personal access token, API key, or extra secret is required. The workflow uses the repository-scoped `GITHUB_TOKEN` provided by GitHub Actions.
 
-5. It appends the last update timestamp to the `update.md` file.
+## What it does
 
-6. It configures local Git user information (you can replace the email and username with your own).
+- Writes the current India-time timestamp to `update.md`.
+- Uses a random maintenance-style commit message.
+- Commits only `update.md`, and exits without a commit if there are no staged changes.
+- Pushes to the branch on which the workflow was started.
+- Runs only on its schedule or manual dispatch. It does not run on push, so its own commit cannot create a workflow loop.
+- Does not force-push.
 
-7. Finally, it commits the changes to the repository with a random commit message and the current timestamp.
+## Commit attribution
 
-## Configure the default `GITHUB_TOKEN` permissions
-
-By default, `GITHUB_TOKEN` only has `Read repository contents and packages permissions` (the restricted setting).
-
-1. Under your repository name, click **Settings**.
-2. In the left sidebar, click  **Actions**, then click **General**.
-3. Under "Workflow permissions", enable `Read and write permissions` (the permissive setting).
-4. Click **Save** to apply the settings.
-
-## Customize
-
-- Replace the [Git user information](https://github.com/zhafranzainal/green-commit/blob/main/task.sh#L29) with your own.
-- Change the [cron schedule](https://github.com/zhafranzainal/green-commit/blob/main/.github/workflows/bot.yml#L13) for the automation of daily commits. (Refer: [https://crontab.guru/](https://crontab.guru/))
-- Modify the [messages array](https://github.com/zhafranzainal/green-commit/blob/main/task.sh#L3) to include your own commit messages.
+The script sets the commit name to `Shivam Raghuvanshi` and the email to `raghuvanshishivam2006@gmail.com`. For GitHub to attribute commits to your profile, that email must be verified and associated with your GitHub account. If you use GitHub's noreply address instead, replace the email in `task.sh` with the exact address shown under **GitHub Settings → Emails**.
 
 ## Notes
 
-- GitHub Actions runs on Coordinated Universal Time (UTC) time, so commit timestamps will be in UTC, affecting your GitHub contribution graph based on UTC time instead of your local time zone.
+This automation creates a timestamped repository update. It is not a substitute for meaningful project work, and it should not be represented as development work that was not performed.
