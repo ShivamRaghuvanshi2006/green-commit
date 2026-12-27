@@ -1,37 +1,38 @@
-#!/bin/bash
+#!/usr/bin/env bash
+set -euo pipefail
 
-# Define an array of messages
-messages[0]="🐞 Fixed a sneaky bug"
-messages[1]="🥶 Implemented cool feature"
-messages[2]="🧹 Cleaned up codebase"
-messages[3]="🧈 Merged code buttery smooth"
-messages[4]="🐆 Performance optimized like cheetah"
-messages[5]="🌱 Code's minty fresh"
-messages[6]="📄 Updated docs as reading matters"
-messages[7]="🔧 Fixed the thing, again"
-messages[8]="✨ Made it work, magically"
+# Keep the commit timestamp aligned with the scheduled India-time run.
+export TZ="Asia/Kolkata"
 
-# Generate a random number to select a message from the array
-randomNum=$(($RANDOM % ${#messages[@]}))
+messages=(
+  "Fixed a sneaky bug"
+  "Implemented a cool feature"
+  "Cleaned up the codebase"
+  "Improved performance"
+  "Refreshed project documentation"
+  "Made a small maintenance update"
+  "Polished the project"
+  "Updated project activity log"
+  "Improved project consistency"
+)
 
-# Get the current date and time
-currentTimestamp=$(date '+%B %d, %Y at %I:%M %p')
+random_index=$((RANDOM % ${#messages[@]}))
+current_timestamp=$(date '+%B %d, %Y at %I:%M %p IST')
 
-# Check if update.md exists, and create it if it doesn't
-if [ ! -e "update.md" ]; then
-    touch update.md
-    git add update.md
+printf '## LAST UPDATED: %s\n' "$current_timestamp" > update.md
+
+# Use the account email supplied for this repository. It must be verified
+# on GitHub for commits to be attributed to the account.
+git config user.name "Shivam Raghuvanshi"
+git config user.email "raghuvanshishivam2006@gmail.com"
+
+# Only stage the intended activity-log file.
+git add -- update.md
+
+# Exit cleanly if the file has not changed.
+if git diff --cached --quiet; then
+  echo "No changes to commit."
+  exit 0
 fi
 
-# Append text to update.md, indicating the last update time
-echo "## 🤔 LAST UPDATED ON: ${currentTimestamp}" >update.md
-
-# Configure local Git user information
-git config --local user.email "raghuvanshishivam2006@gmail.com"
-git config --local user.name "Shivam Raghuvanshi"
-
-# Commit changes to the repository with a random message and the current timestamp
-# git commit -am: commit all modified files and provide a commit message in a single command
-# a (all): Automatically add all modified files in the working directory
-# m (message): Specify the commit message that describes the purpose of the commit
-git commit -am "${messages[$randomNum]} on ${currentTimestamp}"
+git commit -m "${messages[$random_index]} on ${current_timestamp}"
